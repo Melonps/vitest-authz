@@ -1,6 +1,6 @@
-# Board example API
+# Hono example API
 
-Multi-tenant project board built with Hono. State is in memory (`db.ts`); `resetDb()` restores the seed.
+Multi-tenant project built with Hono. State is in memory (`db.ts`); `resetDb()` restores the seed.
 
 ## Authentication
 
