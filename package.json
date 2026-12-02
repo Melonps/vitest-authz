@@ -1,0 +1,26 @@
+{
+	"name": "vitest-authz",
+	"version": "1.0.0",
+	"description": "",
+	"type": "module",
+	"main": "index.js",
+	"scripts": {
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit",
+		"lint": "biome check .",
+		"fix": "biome check --write ."
+	},
+	"keywords": [],
+	"author": "",
+	"license": "MIT",
+	"packageManager": "pnpm@10.16.0",
+	"dependencies": {
+		"vitest": "^5.1.2"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.9",
+		"@types/node": "^26.6.11",
+		"hono": "^4.13.23",
+		"typescript": "^7.0.2"
+	}
+}
