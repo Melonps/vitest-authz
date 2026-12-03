@@ -20,7 +20,6 @@
 	"devDependencies": {
 		"@biomejs/biome": "2.6.9",
 		"@types/node": "^26.6.11",
-		"hono": "^4.13.23",
 		"typescript": "^7.0.2"
 	}
 }

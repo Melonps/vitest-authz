@@ -1,0 +1,14 @@
+{
+	"name": "vitest-authz-example-express",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"test": "vitest run"
+	},
+	"devDependencies": {
+		"@types/express": "^5.0.6",
+		"express": "^5.1.0",
+		"light-my-request": "^6.8.1",
+		"vitest": "^5.1.2"
+	}
+}
