@@ -1,15 +1,41 @@
 import { StateChange } from "../judge/state-change";
-import type { Verdict } from "../judge/verdict";
+import type { AccessLeaked, Verdict } from "../judge/verdict";
 import type { HttpRequest } from "../scenario/action";
 import type { Actor } from "../scenario/actor";
 import { Expectation } from "../scenario/expectation";
 import type { Resource } from "../scenario/resource";
 import type { Scenario } from "../scenario/scenario";
 
+const formatChanges = (changes: ReadonlyArray<StateChange>) =>
+	changes.map((change) => `  ${StateChange.format(change)}`);
+
+const describeLeak = (verdict: AccessLeaked): string => {
+	switch (verdict.reason) {
+		case "stateChanged":
+			return [
+				"The request should have been denied, but it succeeded and changed the resource:",
+				...formatChanges(verdict.changes),
+			].join("\n");
+		case "data":
+			return [
+				"The request should have been denied, but the response returned data:",
+				`  ${verdict.bodyPreview ?? ""}`,
+			].join("\n");
+		case "unverifiedWrite":
+			return [
+				"A write that should have been denied answered 2xx with no data in the body.",
+				"Without `snapshot`, vitest-authz cannot tell whether it changed anything.",
+				"Pass `snapshot` to check the resource; an unchanged resource then passes.",
+			].join("\n");
+		default:
+			return assertNever(verdict.reason);
+	}
+};
+
 const describeVerdict = (verdict: Exclude<Verdict, { kind: "Passed" }>) => {
 	switch (verdict.kind) {
 		case "AccessLeaked":
-			return "Possible BOLA vulnerability";
+			return describeLeak(verdict);
 		case "AccessBlocked":
 			return "Legitimate access was blocked";
 		case "Unauthenticated":
@@ -19,7 +45,7 @@ const describeVerdict = (verdict: Exclude<Verdict, { kind: "Passed" }>) => {
 		case "StateChanged":
 			return [
 				"Request was denied, but the resource state changed:",
-				...verdict.changes.map((change) => `  ${StateChange.format(change)}`),
+				...formatChanges(verdict.changes),
 			].join("\n");
 		default:
 			return assertNever(verdict);
@@ -27,7 +53,11 @@ const describeVerdict = (verdict: Exclude<Verdict, { kind: "Passed" }>) => {
 };
 
 const headline = (verdict: Exclude<Verdict, { kind: "Passed" }>): string => {
-	if (verdict.kind === "AccessLeaked") return "BOLA detected";
+	if (verdict.kind === "AccessLeaked") {
+		return verdict.reason === "unverifiedWrite"
+			? "Possible BOLA (unverified write)"
+			: "BOLA detected";
+	}
 	if (verdict.kind === "StateChanged") return "Denied operation changed state";
 	return "Authorization failed";
 };

@@ -37,27 +37,30 @@ describe("StateChange.detect", () => {
 	});
 });
 
-describe("Verdict.withStateChanges", () => {
-	const change = [{ path: "title", before: "a", after: "b" }];
+describe("Verdict.judge with state changes", () => {
+	const changes = [{ path: "title", before: "a", after: "b" }];
+	const seen = (status: number) => ({
+		status,
+		hasData: false,
+		readOnly: false,
+		changes,
+	});
 
 	it("fails a correctly denied request that changed state", () => {
-		const verdict = Verdict.judge(Expectation.Deny, 403);
-		expect(
-			Verdict.withStateChanges(verdict, Expectation.Deny, change).kind,
-		).toBe("StateChanged");
+		expect(Verdict.judge(Expectation.Deny, seen(403)).kind).toBe(
+			"StateChanged",
+		);
 	});
 
 	it("ignores changes made by allowed requests", () => {
-		const verdict = Verdict.judge(Expectation.Allow, 200);
-		expect(
-			Verdict.withStateChanges(verdict, Expectation.Allow, change).kind,
-		).toBe("Passed");
+		expect(Verdict.judge(Expectation.Allow, seen(200)).kind).toBe("Passed");
 	});
 
-	it("keeps an existing failure", () => {
-		const verdict = Verdict.judge(Expectation.Deny, 200);
-		expect(
-			Verdict.withStateChanges(verdict, Expectation.Deny, change).kind,
-		).toBe("AccessLeaked");
+	it("reports a denied request that succeeded and changed state as a leak", () => {
+		expect(Verdict.judge(Expectation.Deny, seen(200))).toMatchObject({
+			kind: "AccessLeaked",
+			reason: "stateChanged",
+			changes,
+		});
 	});
 });

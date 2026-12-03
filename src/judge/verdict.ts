@@ -11,9 +11,27 @@ export const defaultStatusPolicy = {
 	deny: [403, 404],
 } as const satisfies StatusPolicy;
 
-export type Passed = Readonly<{ kind: "Passed"; status: number }>;
+export type Observation = Readonly<{
+	status: number;
+	hasData: boolean;
+	readOnly: boolean;
+	changes?: ReadonlyArray<StateChange>;
+	bodyPreview?: string;
+}>;
 
-export type AccessLeaked = Readonly<{ kind: "AccessLeaked"; status: number }>;
+export type Passed = Readonly<{
+	kind: "Passed";
+	status: number;
+	via: "status" | "emptyResponse";
+}>;
+
+export type AccessLeaked = Readonly<{
+	kind: "AccessLeaked";
+	status: number;
+	reason: "data" | "stateChanged" | "unverifiedWrite";
+	changes: ReadonlyArray<StateChange>;
+	bodyPreview?: string;
+}>;
 
 export type AccessBlocked = Readonly<{ kind: "AccessBlocked"; status: number }>;
 
@@ -39,38 +57,58 @@ export type Verdict =
 	| Unexpected
 	| StateChanged;
 
+const isSuccess = (status: number, policy: StatusPolicy) =>
+	(status >= 200 && status < 300) || policy.allow.includes(status);
+
+const hasChanged = (observation: Observation): boolean =>
+	(observation.changes?.length ?? 0) > 0;
+
+const leakReason = (
+	observation: Observation,
+): AccessLeaked["reason"] | undefined => {
+	if (hasChanged(observation)) return "stateChanged";
+	if (observation.hasData) return "data";
+	const unverified = !observation.readOnly && observation.changes === undefined;
+	return unverified ? "unverifiedWrite" : undefined;
+};
+
+const judgeDenied = (
+	observation: Observation,
+	policy: StatusPolicy,
+): Verdict => {
+	const { status, changes = [], bodyPreview } = observation;
+	if (policy.deny.includes(status)) {
+		return hasChanged(observation)
+			? { kind: "StateChanged", status, changes }
+			: { kind: "Passed", status, via: "status" };
+	}
+	if (!isSuccess(status, policy)) return { kind: "Unexpected", status };
+
+	const reason = leakReason(observation);
+	if (reason === undefined) {
+		return { kind: "Passed", status, via: "emptyResponse" };
+	}
+	return { kind: "AccessLeaked", status, reason, changes, bodyPreview };
+};
+
 export const Verdict = {
 	judge: (
 		expected: Expectation,
-		status: number,
+		observation: Observation,
 		policy: StatusPolicy = defaultStatusPolicy,
 	): Verdict => {
+		const { status } = observation;
 		if (status === 401) return { kind: "Unauthenticated", status };
-		const allowed = policy.allow.includes(status);
-		const denied = policy.deny.includes(status);
-		if (expected === Expectation.Allow) {
-			if (allowed) return { kind: "Passed", status };
-			return denied
-				? { kind: "AccessBlocked", status }
-				: { kind: "Unexpected", status };
+		if (expected === Expectation.Deny) {
+			return judgeDenied(observation, policy);
 		}
-		if (denied) return { kind: "Passed", status };
-		return allowed
-			? { kind: "AccessLeaked", status }
+		if (policy.allow.includes(status)) {
+			return { kind: "Passed", status, via: "status" };
+		}
+		return policy.deny.includes(status)
+			? { kind: "AccessBlocked", status }
 			: { kind: "Unexpected", status };
 	},
-
-	/** A correctly denied request must leave the resource untouched. */
-	withStateChanges: (
-		verdict: Verdict,
-		expected: Expectation,
-		changes: ReadonlyArray<StateChange>,
-	): Verdict =>
-		verdict.kind === "Passed" &&
-		expected === Expectation.Deny &&
-		changes.length > 0
-			? { kind: "StateChanged", status: verdict.status, changes }
-			: verdict,
 
 	isPassed: (verdict: Verdict): verdict is Passed => verdict.kind === "Passed",
 } as const;

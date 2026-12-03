@@ -1,4 +1,5 @@
 import { afterAll, describe, it } from "vitest";
+import { ResponseData } from "./judge/response-data";
 import { StateChange } from "./judge/state-change";
 import {
 	defaultStatusPolicy,
@@ -77,6 +78,8 @@ export type AuthzTestOptions<
 	R extends Resource,
 	Act extends string,
 > = DeclarativeOptions<A, R, Act> | CustomRequestOptions<A, R, Act>;
+
+const READ_ONLY: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
 
 type Sent = Readonly<{ response: Response; request?: HttpRequest }>;
 
@@ -164,21 +167,23 @@ export const authzTest = <
 					? StateChange.capture(await snapshot(input))
 					: undefined;
 				const { response, request } = await transport.send(input);
-				const statusVerdict = Verdict.judge(
-					scenario.expected,
-					response.status,
-					statusPolicy,
-				);
+				const body = await response.text();
 				const changes = snapshot
 					? StateChange.detect(
 							before,
 							StateChange.capture(await snapshot(input)),
 						)
-					: [];
-				const verdict = Verdict.withStateChanges(
-					statusVerdict,
+					: undefined;
+				const verdict = Verdict.judge(
 					scenario.expected,
-					changes,
+					{
+						status: response.status,
+						hasData: ResponseData.inText(body),
+						readOnly: request ? READ_ONLY.has(request.method) : false,
+						changes,
+						bodyPreview: ResponseData.preview(body),
+					},
+					statusPolicy,
 				);
 				results.push({ label, expected: scenario.expected, verdict });
 				if (verdict.kind !== "Passed") {

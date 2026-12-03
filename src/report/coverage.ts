@@ -15,6 +15,8 @@ export type CoverageReport = Readonly<{
 	executed: number;
 	allowed: Readonly<{ passed: number; failed: number }>;
 	denied: Readonly<{ passed: number; failed: number }>;
+	/** Denied scenarios that passed with an empty 2xx response. */
+	emptyResponses: number;
 	failures: ReadonlyArray<ScenarioResult>;
 }>;
 
@@ -48,6 +50,10 @@ export const Coverage = {
 		executed: results.length,
 		allowed: tally(results, Expectation.Allow),
 		denied: tally(results, Expectation.Deny),
+		emptyResponses: results.filter(
+			({ verdict }) =>
+				Verdict.isPassed(verdict) && verdict.via === "emptyResponse",
+		).length,
 		failures: results.filter((result) => !Verdict.isPassed(result.verdict)),
 	}),
 
@@ -69,7 +75,11 @@ export const Coverage = {
 			`  Failed: ${report.allowed.failed}`,
 			"",
 			"Denied:",
-			`  Passed: ${report.denied.passed}`,
+			`  Passed: ${report.denied.passed}${
+				report.emptyResponses > 0
+					? ` (${report.emptyResponses} answered 2xx with no data and no change)`
+					: ""
+			}`,
 			`  Failed: ${report.denied.failed}`,
 			"",
 			"Coverage:",

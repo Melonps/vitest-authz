@@ -91,13 +91,19 @@ Possible BOLA vulnerability
 
 ## How a case is judged
 
-| Policy says | Response  | Result                                                 |
-| ----------- | --------- | ------------------------------------------------------ |
-| allow       | 2xx       | ✓                                                      |
-| deny        | 403 / 404 | ✓                                                      |
-| deny        | 2xx       | ✗ possible BOLA                                        |
-| allow       | 403 / 404 | ✗ legitimate access blocked                            |
-| either      | 401       | ✗ the actor's credentials are broken — fix the fixture |
+| Policy says | Response                                     | Result                                                 |
+| ----------- | -------------------------------------------- | ------------------------------------------------------ |
+| allow       | 2xx                                          | ✓                                                      |
+| deny        | 403 / 404                                    | ✓ (✗ if `snapshot` shows the resource changed)         |
+| deny        | 2xx with data in the body                    | ✗ BOLA: the response is shown                          |
+| deny        | 2xx that changed the resource (`snapshot`)   | ✗ BOLA: the diff is shown                              |
+| deny        | 2xx read with no data (`[]`, `null`, …)      | ✓ nothing leaked                                       |
+| deny        | 2xx write with no data, `snapshot` unchanged | ✓ nothing changed                                      |
+| deny        | 2xx write with no data, no `snapshot`        | ✗ unverified: add `snapshot`                           |
+| allow       | 403 / 404                                    | ✗ legitimate access blocked                            |
+| either      | 401                                          | ✗ the actor's credentials are broken — fix the fixture |
+
+APIs that scope every query to the caller's tenant often answer someone else's ID with `200 []` or `200 {"ok":true}` instead of 404. That is not a leak, so vitest-authz looks at the body before calling it one. A body "has data" when it contains any non-empty string or non-zero number: `[]`, `null`, `{}`, `{"ok":true}` and `{"items":[],"total":0}` have none. The coverage report counts how many denied scenarios passed this way.
 
 Change the accepted statuses with `expectedStatus: { allow: [200], deny: [404] }`.
 

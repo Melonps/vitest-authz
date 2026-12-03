@@ -2,7 +2,14 @@ import type { Actor } from "./actor";
 import type { Resource } from "./resource";
 import type { ScenarioInput } from "./scenario";
 
-export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+export type HttpMethod =
+	| "GET"
+	| "HEAD"
+	| "OPTIONS"
+	| "POST"
+	| "PUT"
+	| "PATCH"
+	| "DELETE";
 
 export type PathParams = Readonly<Record<string, string>>;
 

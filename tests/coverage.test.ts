@@ -10,12 +10,17 @@ describe("Coverage", () => {
 			{
 				label: "a",
 				expected: Expectation.Allow,
-				verdict: { kind: "Passed", status: 200 },
+				verdict: { kind: "Passed", status: 200, via: "status" },
 			},
 			{
 				label: "b",
 				expected: Expectation.Deny,
-				verdict: { kind: "AccessLeaked", status: 200 },
+				verdict: {
+					kind: "AccessLeaked",
+					status: 200,
+					reason: "data",
+					changes: [],
+				},
 			},
 		]);
 		expect(report.executed).toBe(2);
@@ -34,9 +39,23 @@ describe("Coverage", () => {
 			{
 				label: "a",
 				expected: Expectation.Deny,
-				verdict: { kind: "Passed", status: 403 },
+				verdict: { kind: "Passed", status: 403, via: "status" },
 			},
 		]);
 		expect(Coverage.format(report)).toContain("No unauthorized access");
+	});
+
+	it("counts denied scenarios that passed with an empty 2xx response", () => {
+		const report = Coverage.summarize({ ...counts, generated: 1 }, [
+			{
+				label: "a",
+				expected: Expectation.Deny,
+				verdict: { kind: "Passed", status: 200, via: "emptyResponse" },
+			},
+		]);
+		expect(report.emptyResponses).toBe(1);
+		expect(Coverage.format(report)).toContain(
+			"Passed: 1 (1 answered 2xx with no data and no change)",
+		);
 	});
 });
