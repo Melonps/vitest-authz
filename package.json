@@ -1,23 +1,35 @@
 {
 	"name": "vitest-authz",
-	"version": "1.0.0",
-	"description": "",
+	"version": "0.1.0",
+	"description": "Help with authorization testing for Apps made Hono, Express, Fastify.",
 	"type": "module",
-	"main": "index.js",
 	"scripts": {
-		"test": "vitest run",
+	  "build": "tsc -p tsconfig.build.json",
+		"test": "vitest run tests",
 		"typecheck": "tsc --noEmit",
 		"lint": "biome check .",
 		"fix": "biome check --write ."
 	},
-	"keywords": [],
-	"author": "",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		}
+	},
+	"sideEffects": false,
+	"keywords": [
+		"Authorization",
+		"test",
+		"vitest"
+	],
+	"author": "Melonps",
 	"license": "MIT",
 	"packageManager": "pnpm@10.16.0",
-	"dependencies": {
+	"peerDependencies": {
 		"vitest": "^5.1.2"
 	},
 	"devDependencies": {
+	  "vitest": "^5.1.2",
 		"@biomejs/biome": "2.6.9",
 		"@types/node": "^26.6.11",
 		"typescript": "^7.0.2"
