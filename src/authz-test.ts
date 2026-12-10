@@ -1,13 +1,13 @@
 import { afterAll, describe, it } from "vitest";
-import { ResponseData } from "./judge/response-data";
-import { StateChange } from "./judge/state-change";
+import { ResponseData } from "./judge/response-data.js";
+import { StateChange } from "./judge/state-change.js";
 import {
 	defaultStatusPolicy,
 	type StatusPolicy,
 	Verdict,
-} from "./judge/verdict";
-import { Coverage, type ScenarioResult } from "./report/coverage";
-import { formatFailure } from "./report/failure-message";
+} from "./judge/verdict.js";
+import { Coverage, type ScenarioResult } from "./report/coverage.js";
+import { formatFailure } from "./report/failure-message.js";
 import {
 	Action,
 	type ActionDefinition,
@@ -15,14 +15,14 @@ import {
 	type HttpRequest,
 	type PathParams,
 	type RequestTarget,
-} from "./scenario/action";
-import type { Actor } from "./scenario/actor";
-import type { Resource } from "./scenario/resource";
+} from "./scenario/action.js";
+import type { Actor } from "./scenario/actor.js";
+import type { Resource } from "./scenario/resource.js";
 import {
 	type PolicyFn,
 	Scenario,
 	type ScenarioInput,
-} from "./scenario/scenario";
+} from "./scenario/scenario.js";
 
 type CommonOptions<
 	A extends Actor,

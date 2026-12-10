@@ -1,6 +1,6 @@
-import type { Actor } from "./actor";
-import type { Resource } from "./resource";
-import type { ScenarioInput } from "./scenario";
+import type { Actor } from "./actor.js";
+import type { Resource } from "./resource.js";
+import type { ScenarioInput } from "./scenario.js";
 
 export type HttpMethod =
 	| "GET"

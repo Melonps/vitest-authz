@@ -1,10 +1,10 @@
-import { StateChange } from "../judge/state-change";
-import type { AccessLeaked, Verdict } from "../judge/verdict";
-import type { HttpRequest } from "../scenario/action";
-import type { Actor } from "../scenario/actor";
-import { Expectation } from "../scenario/expectation";
-import type { Resource } from "../scenario/resource";
-import type { Scenario } from "../scenario/scenario";
+import { StateChange } from "../judge/state-change.js";
+import type { AccessLeaked, Verdict } from "../judge/verdict.js";
+import type { HttpRequest } from "../scenario/action.js";
+import type { Actor } from "../scenario/actor.js";
+import { Expectation } from "../scenario/expectation.js";
+import type { Resource } from "../scenario/resource.js";
+import type { Scenario } from "../scenario/scenario.js";
 
 const formatChanges = (changes: ReadonlyArray<StateChange>) =>
 	changes.map((change) => `  ${StateChange.format(change)}`);

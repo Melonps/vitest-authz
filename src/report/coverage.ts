@@ -1,5 +1,5 @@
-import { Verdict } from "../judge/verdict";
-import { Expectation } from "../scenario/expectation";
+import { Verdict } from "../judge/verdict.js";
+import { Expectation } from "../scenario/expectation.js";
 
 export type ScenarioResult = Readonly<{
 	label: string;

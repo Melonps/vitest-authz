@@ -1,10 +1,10 @@
-import type { Actor } from "./actor";
+import type { Actor } from "./actor.js";
 import {
 	type Expectation,
 	type PolicyResult,
 	toExpectation,
-} from "./expectation";
-import type { Resource } from "./resource";
+} from "./expectation.js";
+import type { Resource } from "./resource.js";
 
 export type ScenarioInput<
 	A extends Actor,

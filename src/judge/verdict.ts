@@ -1,5 +1,5 @@
-import { Expectation } from "../scenario/expectation";
-import type { StateChange } from "./state-change";
+import { Expectation } from "../scenario/expectation.js";
+import type { StateChange } from "./state-change.js";
 
 export type StatusPolicy = Readonly<{
 	allow: ReadonlyArray<number>;
