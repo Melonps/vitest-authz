@@ -33,7 +33,10 @@
 	"peerDependencies": {
 		"vitest": "^3.0.0 || ^4.0.0 || ^5.0.0"
 	},
-	"repository": "https://github.com/Melonps/vitest-authz.git",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Melonps/vitest-authz.git"
+	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.9",
 		"@types/node": "^26.6.11",
