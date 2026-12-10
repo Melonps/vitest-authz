@@ -2,8 +2,8 @@
 
 **Test for your authorization rules.**
 
-Authorization matrix testing for [Hono](https://hono.dev) and [Vitest](https://vitest.dev). 
-Declare your actors, resources and actions, vitest-authz generates every combination, calls your real API, and fails when someone can touch what they shouldn't. 
+Authorization matrix testing for [Hono](https://hono.dev) and [Vitest](https://vitest.dev).
+Declare your actors, resources and actions, vitest-authz generates every combination, calls your real API, and fails when someone can touch what they shouldn't.
 Catch BOLA / IDOR vulnerabilities before they reach production.
 
 ```
@@ -26,7 +26,8 @@ vitest-authz is a fixed shape for these tests. You declare who, what and how, an
 npm install -D vitest-authz
 ```
 
-Requires Vitest and an app with Hono's `app.request()`.
+Requires Vitest 3, 4 or 5 and an app with Hono's `app.request()`.
+Express and Fastify need a small adapter (see `examples/`).
 
 ## Quick start
 
