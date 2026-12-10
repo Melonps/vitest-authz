@@ -1,8 +1,10 @@
 # vitest-authz
 
-**Help with authorization testing.**
+**Test for your authorization rules.**
 
-Authorization matrix testing for [Hono](https://hono.dev) and [Vitest](https://vitest.dev). Declare your actors, resources and actions, vitest-authz generates every combination, calls your real API, and fails when someone can touch what they shouldn't. Catch BOLA / IDOR.
+Authorization matrix testing for [Hono](https://hono.dev) and [Vitest](https://vitest.dev). 
+Declare your actors, resources and actions, vitest-authz generates every combination, calls your real API, and fails when someone can touch what they shouldn't. 
+Catch BOLA / IDOR vulnerabilities before they reach production.
 
 ```
 Alice → Alice's task → read   ✓ allow
