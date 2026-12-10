@@ -1,2 +1,6 @@
 packages:
   - "examples/*"
+
+# Refuse versions published less than 3 days ago (supply-chain hardening)
+minimumReleaseAge: 4320
+
