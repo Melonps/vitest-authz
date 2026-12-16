@@ -33,7 +33,7 @@ Run all four before opening a PR; CI runs the same steps. `pnpm fix` applies Bio
 
 ## Worktree conventions
 
-This repo uses `git worktree` under `.wt/<branch-name>/` (`git wt <branch>`; remove with `git wt -d <branch>` after merge). PRs are opened as drafts, then promoted to ready after self-review.
+This repo uses `git worktree` under `.wt/<branch-name>/` (`git wt <branch>`; remove with `git wt -d <branch>` after merge). PRs are opened ready for review; use a draft only for work that is not finished yet.
 
 ## Git workflow
 
